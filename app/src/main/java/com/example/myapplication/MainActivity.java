@@ -9,7 +9,6 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -21,7 +20,8 @@ public class MainActivity extends AppCompatActivity {
     private Spinner fromBaseSpinner, toBaseSpinner;
     private Button convertButton;
     private TextView resultTextView;
-    private boolean isHexBase = false; // Флаг, указывающий, что выбрана 16-ричная система
+    private boolean isHexBase = false;
+    private boolean isUpdatingSpinner = false; // Флаг, чтобы избежать рекурсии
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,13 +43,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupSpinners() {
-        fromBaseSpinner.setSelection(3); // 16 (шестнадцатеричная) - для демонстрации
+        fromBaseSpinner.setSelection(2); // 10 (десятичная)
         toBaseSpinner.setSelection(0);   // 2 (двоичная)
 
         fromBaseSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 updateInputFilter();
+                // Проверяем совпадение систем счисления
+                if (!isUpdatingSpinner) {
+                    ensureDifferentBase();
+                }
                 performConversion();
             }
 
@@ -60,12 +64,34 @@ public class MainActivity extends AppCompatActivity {
         toBaseSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                // Проверяем совпадение систем счисления
+                if (!isUpdatingSpinner) {
+                    ensureDifferentBase();
+                }
                 performConversion();
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
+    }
+
+    // Метод, который проверяет совпадение и меняет "в систему", если нужно
+    private void ensureDifferentBase() {
+        int fromBasePos = fromBaseSpinner.getSelectedItemPosition();
+        int toBasePos = toBaseSpinner.getSelectedItemPosition();
+
+        if (fromBasePos == toBasePos) {
+            // Выбираем следующую систему счисления, не равную fromBasePos
+            int newToBasePos = (fromBasePos + 1) % 4;
+            if (newToBasePos == fromBasePos) {
+                newToBasePos = (newToBasePos + 1) % 4; // На случай, если 4 не хватит, хотя тут 4
+            }
+
+            isUpdatingSpinner = true; // Устанавливаем флаг, чтобы не вызвать снова onItemSelected
+            toBaseSpinner.setSelection(newToBasePos);
+            isUpdatingSpinner = false; // Сбрасываем флаг
+        }
     }
 
     private void setupButton() {
@@ -91,9 +117,8 @@ public class MainActivity extends AppCompatActivity {
         int base = getBaseFromSpinner(fromBaseSpinner);
         String validChars = getValidCharsForBase(base);
 
-        isHexBase = (base == 16); // Обновляем флаг
+        isHexBase = (base == 16);
 
-        // Фильтр проверки допустимых символов
         // Не добавляем недопустимый символ
         InputFilter validInputFilter = new InputFilter() {
             @Override
@@ -112,23 +137,17 @@ public class MainActivity extends AppCompatActivity {
             }
         };
 
-        // Фильтр для верхнего регистра (только для 16-ричной)
-        // Преобразуем вводимую строку в верхний регистр
-        // Для других систем - не изменяем
-        // Фильтр для верхнего регистра
         InputFilter upperCaseFilter = new InputFilter() {
             @Override
             public CharSequence filter(CharSequence source, int start, int end,
                                        android.text.Spanned dest, int dstart, int dend) {
                 if (isHexBase) {
-                    // Преобразуем вводимую строку в верхний регистр
                     return source.toString().toUpperCase();
                 }
-                return null; // Для других систем - не изменяем
+                return null;
             }
         };
 
-        // Применяем оба фильтра
         inputNumber.setFilters(new InputFilter[]{validInputFilter, upperCaseFilter});
     }
 
@@ -141,7 +160,7 @@ public class MainActivity extends AppCompatActivity {
             case 10:
                 return "0123456789";
             case 16:
-                return "0123456789ABCDEF"; // Уже в верхнем регистре
+                return "0123456789ABCDEF";
             default:
                 return "0123456789ABCDEF";
         }
