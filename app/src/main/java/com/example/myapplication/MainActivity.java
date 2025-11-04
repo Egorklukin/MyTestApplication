@@ -21,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private Button convertButton;
     private TextView resultTextView;
     private boolean isHexBase = false;
-    private boolean isUpdatingSpinner = false; // Флаг, чтобы избежать рекурсии
+    private boolean isUpdatingSpinner = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,14 +43,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupSpinners() {
-        fromBaseSpinner.setSelection(2); // 10 (десятичная)
-        toBaseSpinner.setSelection(0);   // 2 (двоичная)
+        fromBaseSpinner.setSelection(2); // 10
+        toBaseSpinner.setSelection(0);   // 2
 
         fromBaseSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 updateInputFilter();
-                // Проверяем совпадение систем счисления
                 if (!isUpdatingSpinner) {
                     ensureDifferentBase();
                 }
@@ -64,7 +63,6 @@ public class MainActivity extends AppCompatActivity {
         toBaseSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                // Проверяем совпадение систем счисления
                 if (!isUpdatingSpinner) {
                     ensureDifferentBase();
                 }
@@ -75,22 +73,19 @@ public class MainActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
     }
-
-    // Метод, который проверяет совпадение и меняет "в систему", если нужно
     private void ensureDifferentBase() {
         int fromBasePos = fromBaseSpinner.getSelectedItemPosition();
         int toBasePos = toBaseSpinner.getSelectedItemPosition();
 
         if (fromBasePos == toBasePos) {
-            // Выбираем следующую систему счисления, не равную fromBasePos
             int newToBasePos = (fromBasePos + 1) % 4;
             if (newToBasePos == fromBasePos) {
-                newToBasePos = (newToBasePos + 1) % 4; // На случай, если 4 не хватит, хотя тут 4
+                newToBasePos = (newToBasePos + 1) % 4;
             }
 
-            isUpdatingSpinner = true; // Устанавливаем флаг, чтобы не вызвать снова onItemSelected
+            isUpdatingSpinner = true;
             toBaseSpinner.setSelection(newToBasePos);
-            isUpdatingSpinner = false; // Сбрасываем флаг
+            isUpdatingSpinner = false;
         }
     }
 
@@ -118,8 +113,6 @@ public class MainActivity extends AppCompatActivity {
         String validChars = getValidCharsForBase(base);
 
         isHexBase = (base == 16);
-
-        // Не добавляем недопустимый символ
         InputFilter validInputFilter = new InputFilter() {
             @Override
             public CharSequence filter(CharSequence source, int start, int end,
@@ -130,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
                         continue;
                     }
                     if (validChars.indexOf(Character.toUpperCase(c)) == -1) {
-                        return ""; // Не добавляем недопустимый символ
+                        return "";
                     }
                 }
                 return null;
