@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string-array name="bases_array">
-        <item>2 (Двоичная)</item>
-        <item>8 (Восьмеричная)</item>
-        <item>10 (Десятичная)</item>
-        <item>16 (Шестнадцатеричная)</item>
-    </string-array>
-</resources>
